@@ -39,6 +39,7 @@ final class PostListItem
                 'error_message' => $t->error_message,
                 'attempts' => $t->attempts,
                 'tiktok' => $t->tiktok_options?->toArray(),
+                'youtube' => $t->youtube_options?->toArray(),
             ])->all(),
         ];
     }

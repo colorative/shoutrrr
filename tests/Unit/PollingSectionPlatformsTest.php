@@ -2,15 +2,15 @@
 
 use App\Enums\Platform;
 
-test('post metrics is supported by every platform except TikTok', function () {
+test('post metrics is supported by every platform except TikTok and YouTube', function () {
     foreach (Platform::cases() as $platform) {
-        expect($platform->supportsPostMetrics())->toBe($platform !== Platform::TikTok);
+        expect($platform->supportsPostMetrics())->toBe(! in_array($platform, [Platform::TikTok, Platform::YouTube], true));
     }
 });
 
-test('account metrics is supported by every platform except Discord and TikTok', function () {
+test('account metrics is supported by every platform except Discord, TikTok and YouTube', function () {
     foreach (Platform::cases() as $platform) {
-        expect($platform->supportsAccountMetrics())->toBe(! in_array($platform, [Platform::Discord, Platform::TikTok], true));
+        expect($platform->supportsAccountMetrics())->toBe(! in_array($platform, [Platform::Discord, Platform::TikTok, Platform::YouTube], true));
     }
 });
 

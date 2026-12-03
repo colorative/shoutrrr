@@ -102,6 +102,9 @@ final readonly class ConnectedAccountData
 
         return match ($platform) {
             Platform::X, Platform::TikTok => '@'.$nickname,
+            // A YouTube handle already starts with "@"; older channels without
+            // one show their title.
+            Platform::YouTube => $nickname ?? $user->getName() ?? (string) $user->getId(),
             default => $nickname ?? $user->getName() ?? (string) $user->getId(),
         };
     }

@@ -12,6 +12,7 @@ use App\Exceptions\TransientTokenRefreshException;
 use App\Models\ConnectedAccount;
 use App\Models\ConnectedAccountSecret;
 use App\Services\Atproto\DPoP;
+use App\Services\Auth\Socialite\YouTubeProvider;
 use App\Services\ConnectedAccounts\Threads\ThreadsTokenExchanger;
 use App\Services\ConnectedAccounts\TikTok\TikTokTokenClient;
 use App\Services\Usage\Concerns\TracksUsage;
@@ -473,6 +474,10 @@ class TokenManager
             $issuer = (string) ($secret->session['issuer'] ?? $secret->session['auth_server'] ?? $endpoint);
         } elseif ($account->platform === Platform::X) {
             $endpoint = 'https://api.twitter.com/2/oauth2/token';
+        } elseif ($account->platform === Platform::YouTube) {
+            // Google's refresh tokens are long-lived and not rotated: the response
+            // carries only a new access token, so the stored refresh token stays.
+            $endpoint = YouTubeProvider::TOKEN_URL;
         } else {
             $endpoint = 'https://www.linkedin.com/oauth/v2/accessToken';
         }

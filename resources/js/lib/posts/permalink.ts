@@ -41,6 +41,11 @@ export function postPermalink(
             return h && /^\d+$/.test(remoteId)
                 ? `https://www.tiktok.com/@${h}/video/${remoteId}`
                 : null;
+        case 'youtube':
+            // A video id opens the video, or the Short, on any device.
+            return /^[\w-]{6,}$/.test(remoteId)
+                ? `https://youtu.be/${remoteId}`
+                : null;
         default:
             return null;
     }

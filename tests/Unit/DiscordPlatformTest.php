@@ -19,9 +19,9 @@ test('only discord supports the webhook connect flow', function () {
     }
 });
 
-test('discord and tiktok are the only platforms without engagement support', function () {
+test('discord, tiktok and youtube are the only platforms without engagement support', function () {
     foreach (Platform::cases() as $platform) {
-        expect($platform->supportsEngagement())->toBe(! in_array($platform, [Platform::Discord, Platform::TikTok], true));
+        expect($platform->supportsEngagement())->toBe(! in_array($platform, [Platform::Discord, Platform::TikTok, Platform::YouTube], true));
     }
 });
 

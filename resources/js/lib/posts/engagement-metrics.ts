@@ -61,6 +61,8 @@ const LAYOUT: Record<PlatformName, Slot[]> = {
     discord: [{ key: 'likes', label: 'reactions' }],
     // TikTok's Content Posting API publishes only; no metrics are captured.
     tiktok: [],
+    // YouTube is publish-only for now; no metrics are captured.
+    youtube: [],
 };
 
 /**

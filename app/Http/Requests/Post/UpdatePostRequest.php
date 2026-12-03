@@ -7,13 +7,14 @@ namespace App\Http\Requests\Post;
 use App\Enums\PostFormat;
 use App\Http\Requests\Post\Concerns\DerivesMentionHandleRules;
 use App\Http\Requests\Post\Concerns\ValidatesTikTokOptions;
+use App\Http\Requests\Post\Concerns\ValidatesYouTubeOptions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class UpdatePostRequest extends FormRequest
 {
-    use DerivesMentionHandleRules, ValidatesTikTokOptions;
+    use DerivesMentionHandleRules, ValidatesTikTokOptions, ValidatesYouTubeOptions;
 
     public function authorize(): bool
     {
@@ -44,6 +45,7 @@ class UpdatePostRequest extends FormRequest
             'targets.*.auto_split' => ['boolean'],
             'targets.*.format' => ['nullable', Rule::enum(PostFormat::class)],
             ...$this->tikTokOptionRules(),
+            ...$this->youTubeOptionRules(),
             'targets.*.content_override' => ['nullable', 'array'],
             'targets.*.content_override.text' => ['nullable', 'string'],
             'targets.*.content_override.segments' => ['array'],
@@ -79,7 +81,10 @@ class UpdatePostRequest extends FormRequest
             function (Validator $validator): void {
                 $targets = $this->input('targets');
 
-                foreach ($this->tikTokOptionErrors(is_array($targets) ? $targets : []) as $key => $message) {
+                $targets = is_array($targets) ? $targets : [];
+                $errors = [...$this->tikTokOptionErrors($targets), ...$this->youTubeOptionErrors($targets)];
+
+                foreach ($errors as $key => $message) {
                     $validator->errors()->add($key, $message);
                 }
             },

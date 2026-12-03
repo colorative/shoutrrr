@@ -11,6 +11,7 @@ use App\Enums\PostTargetStatus;
 use App\Http\Controllers\Api\V1\Concerns\ResolvesWorkspacePost;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Post\Concerns\ValidatesTikTokOptions;
+use App\Http\Requests\Post\Concerns\ValidatesYouTubeOptions;
 use App\Jobs\DeletePostTarget;
 use App\Models\ConnectedAccount;
 use App\Models\Post;
@@ -29,7 +30,7 @@ use Illuminate\Validation\ValidationException;
 
 class PostsController extends Controller
 {
-    use ResolvesWorkspacePost, ValidatesTikTokOptions;
+    use ResolvesWorkspacePost, ValidatesTikTokOptions, ValidatesYouTubeOptions;
 
     public function index(Request $request): JsonResponse
     {
@@ -80,6 +81,7 @@ class PostsController extends Controller
             'targets.*.connected_account_id' => ['required', 'string'],
             'targets.*.format' => ['nullable', Rule::enum(PostFormat::class)],
             ...$this->tikTokOptionRules(),
+            ...$this->youTubeOptionRules(),
             'auto_repost' => ['sometimes', 'nullable', 'boolean'],
         ]);
 
@@ -130,6 +132,7 @@ class PostsController extends Controller
             'targets.*.auto_split' => ['boolean'],
             'targets.*.format' => ['nullable', Rule::enum(PostFormat::class)],
             ...$this->tikTokOptionRules(),
+            ...$this->youTubeOptionRules(),
             'targets.*.content_override' => ['nullable', 'array'],
             'targets.*.content_override.text' => ['nullable', 'string'],
             'targets.*.content_override.media_ids' => ['array'],
@@ -186,9 +189,9 @@ class PostsController extends Controller
     /**
      * Reject a per-target `format` the target's platform does not offer (e.g.
      * Reels on X) — the same set the web composer exposes via PostFormat::forPlatform —
-     * and TikTok options that are inconsistent or sent for a non-TikTok account.
+     * and TikTok or YouTube options that are inconsistent or sent for another platform's account.
      *
-     * @param  array<int, array{connected_account_id: string, format?: string|null, tiktok?: array<string, mixed>}>  $targets
+     * @param  array<int, array{connected_account_id: string, format?: string|null, tiktok?: array<string, mixed>, youtube?: array<string, mixed>}>  $targets
      *
      * @throws ValidationException
      */
@@ -220,7 +223,7 @@ class PostsController extends Controller
             }
         }
 
-        $errors = [...$errors, ...$this->tikTokOptionErrors($targets)];
+        $errors = [...$errors, ...$this->tikTokOptionErrors($targets), ...$this->youTubeOptionErrors($targets)];
 
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);

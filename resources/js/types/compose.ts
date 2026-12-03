@@ -10,7 +10,8 @@ export type PlatformName =
     | 'instagram'
     | 'threads'
     | 'discord'
-    | 'tiktok';
+    | 'tiktok'
+    | 'youtube';
 
 export type PostFormat = 'feed' | 'reels' | 'story';
 
@@ -44,6 +45,17 @@ export type TikTokCreatorInfo = {
     duet_disabled: boolean;
     stitch_disabled: boolean;
     max_video_duration_seconds: number;
+};
+
+export type YouTubePrivacyStatus = 'public' | 'unlisted' | 'private';
+
+/** Per-post YouTube choices, stored on the target (App\Dto\Post\YouTubePostOptions). */
+export type YouTubeOptions = {
+    /** Empty means "use the first line of the post text". */
+    title: string;
+    privacy_status: YouTubePrivacyStatus;
+    made_for_kids: boolean;
+    notify_subscribers: boolean;
 };
 
 export type TikTokCreatorState =
@@ -110,6 +122,8 @@ export type PlatformLimits = {
     maxMedia: number;
     /** Platform rejects a post with no image or video (Instagram). */
     requiresMedia: boolean;
+    /** Platform takes exactly one video and no images (YouTube). */
+    requiresVideo: boolean;
     maxMediaBytes: number;
     allowedMime: string[];
     threadMax: number | null;
@@ -192,6 +206,8 @@ export type TargetView = {
     format: PostFormat;
     /** TikTok targets only; null everywhere else. */
     tiktok?: TikTokOptions | null;
+    /** YouTube targets only; null everywhere else. */
+    youtube?: YouTubeOptions | null;
     issues: string[];
     status: TargetStatus;
     error_kind: string | null;

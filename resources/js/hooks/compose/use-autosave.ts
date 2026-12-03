@@ -272,6 +272,7 @@ export function useAutosave({
         state.autoSplitByAccount,
         state.formatByAccount,
         state.tiktokByAccount,
+        state.youtubeByAccount,
         state.media,
         state.autoRepost,
         state.placements,

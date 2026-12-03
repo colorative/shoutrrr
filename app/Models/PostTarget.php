@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Casts\TikTokPostOptionsCast;
+use App\Casts\YouTubePostOptionsCast;
 use App\Dto\Post\TikTokPostOptions;
+use App\Dto\Post\YouTubePostOptions;
 use App\Enums\ErrorKind;
 use App\Enums\MetricsStatus;
 use App\Enums\Platform;
@@ -33,6 +35,7 @@ use Override;
  * @property bool $auto_split
  * @property PostFormat $format
  * @property TikTokPostOptions|null $tiktok_options
+ * @property YouTubePostOptions|null $youtube_options
  * @property PostTargetStatus $status
  * @property string|null $remote_id
  * @property list<string>|null $remote_ids
@@ -66,6 +69,7 @@ use Override;
     'auto_split',
     'format',
     'tiktok_options',
+    'youtube_options',
     'status',
     'remote_id',
     'remote_ids',
@@ -109,6 +113,7 @@ class PostTarget extends Model
             'auto_split' => 'boolean',
             'format' => PostFormat::class,
             'tiktok_options' => TikTokPostOptionsCast::class,
+            'youtube_options' => YouTubePostOptionsCast::class,
             'remote_ids' => 'array',
             'media_upload_state' => 'array',
             'error_kind' => ErrorKind::class,

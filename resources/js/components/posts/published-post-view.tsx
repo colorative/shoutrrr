@@ -52,6 +52,7 @@ const PLATFORM_ACCENT: Record<PlatformName, string> = {
     threads: 'text-foreground',
     discord: 'text-[#5865F2]',
     tiktok: 'text-foreground',
+    youtube: 'text-[#FF0000]',
 };
 
 const METRIC_ICON: Record<EngagementKey, typeof Heart> = {

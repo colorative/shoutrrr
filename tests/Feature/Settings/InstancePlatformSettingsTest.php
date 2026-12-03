@@ -18,6 +18,7 @@ it('defaults every platform to available', function () {
         'threads' => true,
         'discord' => true,
         'tiktok' => true,
+        'youtube' => true,
     ]);
 });
 
@@ -47,7 +48,7 @@ it('lets an owner view the platforms page', function () {
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('settings/instance-platforms')
-            ->has('platforms', 8)
+            ->has('platforms', 9)
             ->where('linkedin_community_management_enabled', false));
 });
 
@@ -73,6 +74,7 @@ it('persists platform toggles for an owner', function () {
                 'threads' => true,
                 'discord' => true,
                 'tiktok' => true,
+                'youtube' => true,
             ],
             'linkedin_community_management_enabled' => false,
         ])
@@ -97,6 +99,7 @@ it('persists the linkedin community management toggle from the platforms page', 
                 'threads' => true,
                 'discord' => true,
                 'tiktok' => true,
+                'youtube' => true,
             ],
             'linkedin_community_management_enabled' => true,
         ])
@@ -119,6 +122,7 @@ it('rejects a platforms update missing the linkedin community management field',
                 'threads' => true,
                 'discord' => true,
                 'tiktok' => true,
+                'youtube' => true,
             ],
         ])
         ->assertSessionHasErrors('linkedin_community_management_enabled');

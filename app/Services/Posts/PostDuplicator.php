@@ -189,6 +189,7 @@ class PostDuplicator
                 'auto_split' => $target->auto_split,
                 'format' => $target->format->value,
                 'tiktok_options' => $target->tiktok_options?->forCopy(),
+                'youtube_options' => $target->youtube_options?->forCopy(),
             ]);
         }
     }

@@ -88,6 +88,14 @@ return [
         'redirect' => env('TIKTOK_REDIRECT_URI'),
     ],
 
+    // YouTube channel connections use their own Google Cloud OAuth client, kept
+    // apart from the `google` client used for "Sign in with Google".
+    'youtube' => [
+        'client_id' => env('YOUTUBE_CLIENT_ID'),
+        'client_secret' => env('YOUTUBE_CLIENT_SECRET'),
+        'redirect' => env('YOUTUBE_REDIRECT_URI'),
+    ],
+
     'klipy' => [
         'key' => env('KLIPY_API_KEY'),
         'share_trigger' => env('KLIPY_SHARE_TRIGGER', true),

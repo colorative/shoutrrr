@@ -23,6 +23,7 @@ const settings: PollingSettings = {
         threads: 15,
         discord: 15,
         tiktok: 15,
+        youtube: 15,
         enabled: {
             x: true,
             bluesky: true,
@@ -32,6 +33,7 @@ const settings: PollingSettings = {
             threads: true,
             discord: false,
             tiktok: true,
+            youtube: true,
         },
     },
     post_metrics: {
@@ -43,6 +45,7 @@ const settings: PollingSettings = {
         threads: 15,
         discord: 15,
         tiktok: 15,
+        youtube: 15,
         enabled: {
             x: true,
             bluesky: false,
@@ -52,6 +55,7 @@ const settings: PollingSettings = {
             threads: true,
             discord: true,
             tiktok: true,
+            youtube: true,
         },
     },
     account_metrics: {
@@ -63,6 +67,7 @@ const settings: PollingSettings = {
         threads: 15,
         discord: 15,
         tiktok: 15,
+        youtube: 15,
         enabled: {
             x: false,
             bluesky: true,
@@ -72,6 +77,7 @@ const settings: PollingSettings = {
             threads: true,
             discord: true,
             tiktok: true,
+            youtube: true,
         },
     },
 };

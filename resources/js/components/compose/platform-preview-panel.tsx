@@ -30,6 +30,7 @@ const PLATFORM_LABELS: Record<PlatformName, string> = {
     threads: 'Threads',
     discord: 'Discord',
     tiktok: 'TikTok',
+    youtube: 'YouTube',
 };
 
 const PLATFORM_GLYPH_CLASS: Record<PlatformName, string> = {
@@ -41,6 +42,7 @@ const PLATFORM_GLYPH_CLASS: Record<PlatformName, string> = {
     threads: 'text-foreground',
     discord: 'text-[#5865F2]',
     tiktok: 'text-foreground',
+    youtube: 'text-[#FF0000]',
 };
 
 function initials(name: string): string {

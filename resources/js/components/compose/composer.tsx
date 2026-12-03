@@ -53,6 +53,10 @@ import {
     hasIncompleteDisclosure,
 } from '@/lib/compose/tiktok';
 import { readVideoMetadata, videoLimitsForTargets } from '@/lib/compose/video';
+import {
+    DEFAULT_YOUTUBE_OPTIONS,
+    youTubeFallbackTitle,
+} from '@/lib/compose/youtube';
 import { failureToasts, settle } from '@/lib/http/errors';
 import {
     defaultSettings,
@@ -94,6 +98,7 @@ import {
     TikTokPostSettings,
 } from './tiktok-post-settings';
 import { VideoEditor } from './video-editor';
+import { YouTubePostSettings } from './youtube-post-settings';
 
 /** What the image editor is currently working on. */
 type Editing =
@@ -1366,6 +1371,26 @@ export default function Composer({
                             </p>
                         ))}
                     </div>
+                )}
+
+                {activeAccount?.platform === 'youtube' && !readOnly && (
+                    <YouTubePostSettings
+                        options={
+                            state.youtubeByAccount[activeAccount.id] ??
+                            DEFAULT_YOUTUBE_OPTIONS
+                        }
+                        onChange={(options) =>
+                            dispatch({
+                                type: 'setYouTubeOptions',
+                                accountId: activeAccount.id,
+                                options,
+                            })
+                        }
+                        fallbackTitle={youTubeFallbackTitle(
+                            state.overrideByAccount[activeAccount.id] ??
+                                state.segments,
+                        )}
+                    />
                 )}
 
                 {activeAccount?.platform === 'tiktok' && !readOnly && (

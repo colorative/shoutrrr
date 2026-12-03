@@ -16,7 +16,7 @@ final class DraftData
      * @param  list<string>  $destinationIds
      * @param  list<string>  $mediaIds
      * @param  list<array{id: string, label: string, handles: array<string, string>}>  $mentions
-     * @param  array<string, array{auto_split?: bool, format?: string, tiktok?: TikTokPostOptions, content_override?: array{segments: list<string>, media_ids: list<string>}|null, placements?: list<array{media_id: string, segment_ref: string, position: int}>, segment_breaks?: list<string>}>  $targetsByAccount
+     * @param  array<string, array{auto_split?: bool, format?: string, tiktok?: TikTokPostOptions, youtube?: YouTubePostOptions, content_override?: array{segments: list<string>, media_ids: list<string>}|null, placements?: list<array{media_id: string, segment_ref: string, position: int}>, segment_breaks?: list<string>}>  $targetsByAccount
      * @param  list<string>  $segmentBreaks
      * @param  list<array{media_id: string, segment_ref: string, position: int}>  $placements
      */
@@ -89,6 +89,9 @@ final class DraftData
             }
             if (array_key_exists('tiktok', $target) && is_array($target['tiktok'])) {
                 $entry['tiktok'] = TikTokPostOptions::fromArray($target['tiktok']);
+            }
+            if (array_key_exists('youtube', $target) && is_array($target['youtube'])) {
+                $entry['youtube'] = YouTubePostOptions::fromArray($target['youtube']);
             }
             if (array_key_exists('placements', $target)) {
                 $entry['placements'] = self::readPlacements($target['placements']);
@@ -163,6 +166,16 @@ final class DraftData
     public function tikTokOptionsFor(string $accountId): TikTokPostOptions
     {
         return $this->targetsByAccount[$accountId]['tiktok'] ?? new TikTokPostOptions;
+    }
+
+    public function hasYouTubeOptionsFor(string $accountId): bool
+    {
+        return array_key_exists('youtube', $this->targetsByAccount[$accountId] ?? []);
+    }
+
+    public function youTubeOptionsFor(string $accountId): YouTubePostOptions
+    {
+        return $this->targetsByAccount[$accountId]['youtube'] ?? new YouTubePostOptions;
     }
 
     /**

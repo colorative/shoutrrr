@@ -8,6 +8,7 @@ use App\Dto\ConnectedAccount\ConnectedAccountData;
 use App\Enums\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\ConnectedAccount;
+use App\Services\Auth\Socialite\YouTubeProvider;
 use App\Services\ConnectedAccounts\AccountConnectionService;
 use App\Services\ConnectedAccounts\Threads\ThreadsTokenExchanger;
 use App\Services\ConnectedAccounts\TikTok\TikTokGrantRevoker;
@@ -15,6 +16,7 @@ use App\Services\ConnectedAccounts\XAccountCapabilities;
 use App\Support\InstanceSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\AbstractProvider;
@@ -97,6 +99,19 @@ class OAuthConnectionController extends Controller
             }
         }
 
+        if ($resolved === Platform::YouTube) {
+            // Google's consent screen lets the user untick individual scopes.
+            // Without upload the channel can't be posted to, so refuse the
+            // partial grant and hand the token back.
+            $missing = array_values(array_diff($resolved->scopes(), (array) $oauthUser->approvedScopes));
+
+            if ($missing !== []) {
+                $this->revokeGoogleGrant((string) $data->accessToken);
+
+                return $this->failed('YouTube was connected without every permission Shoutrrr needs. Connect again and leave all permissions ticked.');
+            }
+        }
+
         if ($resolved === Platform::X) {
             // Only stamp a subscription tier we actually read from X. A transient
             // lookup failure must not fabricate a "free" tier that silently caps a
@@ -142,6 +157,24 @@ class OAuthConnectionController extends Controller
 
         return redirect()->route('accounts.index')
             ->with('success', $this->successMessage($resolved));
+    }
+
+    /**
+     * Hand a refused YouTube grant back to Google so it does not linger under
+     * the user's third-party connections. Best effort: a failure here changes
+     * nothing for the user, who is already told to connect again.
+     */
+    private function revokeGoogleGrant(string $token): void
+    {
+        if ($token === '') {
+            return;
+        }
+
+        try {
+            Http::asForm()->timeout(10)->connectTimeout(5)->post(YouTubeProvider::REVOKE_URL, ['token' => $token]);
+        } catch (Throwable $exception) {
+            Log::warning('Revoking a refused YouTube grant failed.', ['exception' => $exception::class]);
+        }
     }
 
     private function failed(string $message): RedirectResponse

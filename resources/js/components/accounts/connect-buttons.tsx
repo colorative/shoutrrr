@@ -56,6 +56,7 @@ const SUPPORTED_PLATFORM_ICONS = [
     'threads',
     'discord',
     'tiktok',
+    'youtube',
 ];
 
 export function isSupportedPlatformIcon(

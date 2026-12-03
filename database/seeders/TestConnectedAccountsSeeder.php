@@ -160,6 +160,16 @@ class TestConnectedAccountsSeeder extends Seeder
                 'refresh_token' => 'tiktok-test-refresh',
                 'token_expires_at' => $future,
             ],
+            [
+                'platform' => Platform::YouTube,
+                'handle' => '@test_youtube',
+                'display_name' => 'Test YouTube',
+                'remote_account_id' => 'UC-test-channel-1',
+                'auth_method' => 'oauth',
+                'access_token' => 'youtube-test-token',
+                'refresh_token' => 'youtube-test-refresh',
+                'token_expires_at' => $future,
+            ],
         ];
     }
 }

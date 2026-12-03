@@ -79,6 +79,7 @@ class PublishPrecheck
         $messages = array_map(static fn (string $issue): string => match ($issue) {
             'empty' => 'Add text or media before publishing.',
             'media_required' => "{$label} needs at least one image or video.",
+            'video_required' => "{$label} needs exactly one video and no images.",
             'section_too_long' => "A section is over {$label}'s length limit.",
             'too_many_sections' => "Too many thread sections for {$label}.",
             'too_many_media' => "Too many media items for {$label}.",
@@ -123,7 +124,13 @@ class PublishPrecheck
             $target->account?->maxTextLength(),
         );
 
-        if ($media->count() === 0 && $platform->requiresMedia()) {
+        if ($platform->requiresVideo()) {
+            // A YouTube upload is exactly one video: no images, nothing else.
+            if ($media->filter(static fn (PostMedia $item): bool => $item->isVideo())->count() !== 1
+                || $media->contains(static fn (PostMedia $item): bool => ! $item->isVideo())) {
+                $issues[] = 'video_required';
+            }
+        } elseif ($media->count() === 0 && $platform->requiresMedia()) {
             $issues[] = 'media_required';
         }
 

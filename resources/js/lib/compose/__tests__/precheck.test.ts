@@ -16,6 +16,7 @@ function limitsFor(
         maxBytes: null,
         maxMedia: 4,
         requiresMedia: false,
+        requiresVideo: false,
         maxMediaBytes: 1_000_000,
         allowedMime: [],
         threadMax: null,
@@ -259,6 +260,7 @@ describe('precheckAccount media-first platforms', () => {
             limits: limitsFor({
                 platform: 'instagram',
                 requiresMedia: true,
+                requiresVideo: false,
                 threadMax: 1,
             }),
         });
@@ -277,6 +279,7 @@ describe('precheckAccount media-first platforms', () => {
             limits: limitsFor({
                 platform: 'instagram',
                 requiresMedia: true,
+                requiresVideo: false,
                 threadMax: 1,
             }),
         });
@@ -295,6 +298,7 @@ describe('precheckAccount media-first platforms', () => {
             limits: limitsFor({
                 platform: 'instagram',
                 requiresMedia: true,
+                requiresVideo: false,
                 threadMax: 1,
             }),
         });
@@ -446,6 +450,7 @@ describe('TikTok destinations', () => {
         maxLength: 2200,
         maxMedia: 35,
         requiresMedia: true,
+        requiresVideo: false,
     });
     const video: MediaView = {
         id: 'v1',

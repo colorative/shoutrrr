@@ -6,6 +6,7 @@ namespace App\Services\Posts;
 
 use App\Dto\Post\DraftData;
 use App\Dto\Post\TikTokPostOptions;
+use App\Dto\Post\YouTubePostOptions;
 use App\Enums\Platform;
 use App\Enums\PostStatus;
 use App\Models\AccountSet;
@@ -203,6 +204,16 @@ class DraftService
                     : ($currentTikTokOptions ?? new TikTokPostOptions);
             }
 
+            // YouTube's title, privacy and audience live only on YouTube targets,
+            // kept the same way: an omitted payload keeps what the target has.
+            $youTubeOptions = null;
+            if ($account->platform === Platform::YouTube) {
+                $currentYouTubeOptions = $current instanceof PostTarget ? $current->youtube_options : null;
+                $youTubeOptions = $data instanceof DraftData && $data->hasYouTubeOptionsFor($accountId)
+                    ? $data->youTubeOptionsFor($accountId)
+                    : ($currentYouTubeOptions ?? new YouTubePostOptions);
+            }
+
             $effectiveSegments = $override['segments'] ?? $segments;
             $resolvedSegments = array_map(
                 fn (string $segment): string => $this->resolveMentionTokens($segment, $mentions, $account->platform->value),
@@ -243,6 +254,7 @@ class DraftService
                     'auto_split' => $autoSplit,
                     'format' => $format,
                     'tiktok_options' => $tikTokOptions,
+                    'youtube_options' => $youTubeOptions,
                 ],
             );
 

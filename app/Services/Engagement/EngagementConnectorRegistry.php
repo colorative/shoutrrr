@@ -27,6 +27,7 @@ class EngagementConnectorRegistry
             Platform::Threads => app(ThreadsEngagementConnector::class),
             Platform::Discord => throw new RuntimeException('Discord does not support engagement (webhooks are write-only).'),
             Platform::TikTok => throw new RuntimeException('TikTok does not support engagement (the Content Posting API publishes only).'),
+            Platform::YouTube => throw new RuntimeException('YouTube does not support engagement (the connection only uploads videos).'),
         };
     }
 }

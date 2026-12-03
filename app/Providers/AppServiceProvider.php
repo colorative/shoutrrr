@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Workspace;
 use App\Services\Auth\Socialite\ThreadsProvider;
 use App\Services\Auth\Socialite\TikTokProvider;
+use App\Services\Auth\Socialite\YouTubeProvider;
 use App\Services\Media\ImageCompressor;
 use App\Services\Media\ImageToJpegConverter;
 use Carbon\CarbonImmutable;
@@ -76,6 +77,13 @@ class AppServiceProvider extends ServiceProvider
         Socialite::extend('tiktok', fn ($app) => Socialite::buildProvider(
             TikTokProvider::class,
             config('services.tiktok'),
+        ));
+
+        // YouTube: Google's OAuth flow with offline access and the channel (not
+        // the Google account) as the connected identity, on its own credentials.
+        Socialite::extend('youtube', fn ($app) => Socialite::buildProvider(
+            YouTubeProvider::class,
+            config('services.youtube'),
         ));
 
         // OAuth tokens issued for the MCP/API integration. Without explicit

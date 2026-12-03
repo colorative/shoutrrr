@@ -1786,3 +1786,67 @@ describe('TikTok options', () => {
         expect(state.saveState).toBe('dirty');
     });
 });
+
+describe('YouTube options', () => {
+    const chosen = {
+        title: 'Day 28: Teach the event AI',
+        privacy_status: 'unlisted' as const,
+        made_for_kids: false,
+        notify_subscribers: false,
+    };
+
+    function withYouTubeTarget(youtube: TargetView['youtube']): ComposerState {
+        const post: PostView = {
+            id: 'post-yt',
+            base_text: 'clip',
+            segments: ['clip'],
+            status: 'draft',
+            published_at: null,
+            updated_at: '2026-12-03T10:00:00+00:00',
+            scheduled_at: null,
+            auto_repost: null,
+            destination: { kind: 'all', id: null },
+            targets: [
+                targetFixture('yt1', { platform: 'youtube', youtube }),
+                targetFixture('x1'),
+            ],
+            media: [],
+        };
+
+        return composerReducer(initialComposerState(), {
+            type: 'hydrate',
+            post,
+        });
+    }
+
+    it('hydrates the stored options for YouTube targets only', () => {
+        expect(withYouTubeTarget(chosen).youtubeByAccount).toEqual({
+            yt1: chosen,
+        });
+    });
+
+    it('marks the draft dirty and sends options only for accounts that have them', () => {
+        const state = composerReducer(withYouTubeTarget(null), {
+            type: 'setYouTubeOptions',
+            accountId: 'yt1',
+            options: chosen,
+        });
+        const body = buildPutBody(state, ['yt1', 'x1']);
+
+        expect(state.saveState).toBe('dirty');
+        expect(body.targets[0].youtube).toEqual(chosen);
+        expect(body.targets[1]).not.toHaveProperty('youtube');
+    });
+
+    it('carries choices made before the first save into the create', () => {
+        const state = composerReducer(initialComposerState(), {
+            type: 'setYouTubeOptions',
+            accountId: 'yt1',
+            options: chosen,
+        });
+
+        expect(buildCreateTargets(state, ['yt1'])).toEqual([
+            { connected_account_id: 'yt1', format: 'feed', youtube: chosen },
+        ]);
+    });
+});

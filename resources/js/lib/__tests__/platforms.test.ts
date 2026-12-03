@@ -22,6 +22,7 @@ it('derives disabled platform labels from enabled keys', () => {
         threads: true,
         discord: true,
         tiktok: true,
+        youtube: true,
     };
 
     expect(platformKeys(enabled)).toEqual([
@@ -33,6 +34,7 @@ it('derives disabled platform labels from enabled keys', () => {
         'threads',
         'discord',
         'tiktok',
+        'youtube',
     ]);
     expect(disabledPlatformLabels(enabled)).toEqual(['X', 'LinkedIn']);
 });

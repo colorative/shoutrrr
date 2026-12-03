@@ -31,6 +31,7 @@ export type BlockReason =
     | 'gif_not_mixable'
     | 'reels_requires_video'
     | 'story_requires_media'
+    | 'video_required'
     | TikTokBlockReason;
 
 /**
@@ -136,7 +137,12 @@ export function precheckAccount({
         reasons.push('too_many_media');
     }
 
-    if (mediaCount === 0 && limits.requiresMedia) {
+    if (limits.requiresVideo) {
+        // A YouTube upload is exactly one video, with no images beside it.
+        if (!hasVideo || mediaCount !== 1) {
+            reasons.push('video_required');
+        }
+    } else if (mediaCount === 0 && limits.requiresMedia) {
         reasons.push('media_required');
     }
 
@@ -263,6 +269,8 @@ export function describeReason(
             return 'add some text or media before publishing';
         case 'media_required':
             return `${label} needs at least one image or video`;
+        case 'video_required':
+            return `${label} needs exactly one video and no images`;
         case 'section_too_long': {
             const base = `over ${label}'s ${limits.maxLength.toLocaleString()}-character limit`;
 

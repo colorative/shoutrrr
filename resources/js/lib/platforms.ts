@@ -9,6 +9,7 @@ const PLATFORM_LABELS: Record<string, string> = {
     threads: 'Threads',
     discord: 'Discord',
     tiktok: 'TikTok',
+    youtube: 'YouTube',
 };
 
 export function platformLabel(platform: string): string {

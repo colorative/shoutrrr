@@ -25,3 +25,18 @@ test('the test accounts seeder adds an active tiktok account with dummy tokens',
         ->and($account->secret->access_token)->toBe('tiktok-test-token')
         ->and($account->token_expires_at->isFuture())->toBeTrue();
 });
+
+test('the test accounts seeder adds an active youtube channel with dummy tokens', function (): void {
+    [, $workspace] = ownerActingIn();
+
+    $this->seed(TestConnectedAccountsSeeder::class);
+
+    $account = ConnectedAccount::withoutGlobalScopes()
+        ->where('workspace_id', $workspace->id)
+        ->where('platform', Platform::YouTube->value)
+        ->sole();
+
+    expect($account->handle)->toBe('@test_youtube')
+        ->and($account->status)->toBe(ConnectedAccountStatus::Active)
+        ->and($account->secret->access_token)->toBe('youtube-test-token');
+});

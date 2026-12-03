@@ -13,7 +13,7 @@ import type { PlatformName } from '@/types/compose';
  * renders consecutive newlines verbatim (like Bluesky), and the webhook
  * connector publishes the raw content, so the preview must preserve them too.
  * TikTok's collapsing is undocumented, so its preview shows the caption exactly
- * as it is sent. Tune a value here if a platform changes how it collapses spacing.
+ * as it is sent; YouTube keeps a description's line breaks as written. Tune a value here if a platform changes how it collapses spacing.
  */
 const MAX_CONSECUTIVE_NEWLINES: Record<PlatformName, number> = {
     x: 2,
@@ -24,6 +24,7 @@ const MAX_CONSECUTIVE_NEWLINES: Record<PlatformName, number> = {
     threads: 2,
     discord: Number.POSITIVE_INFINITY,
     tiktok: Number.POSITIVE_INFINITY,
+    youtube: Number.POSITIVE_INFINITY,
 };
 
 /**

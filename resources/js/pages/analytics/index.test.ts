@@ -36,6 +36,7 @@ describe('analytics disabled metric notices', () => {
                 threads: true,
                 discord: true,
                 tiktok: true,
+                youtube: true,
             }),
         ).toEqual(['Bluesky', 'LinkedIn']);
         expect(
@@ -48,6 +49,7 @@ describe('analytics disabled metric notices', () => {
                 threads: true,
                 discord: true,
                 tiktok: true,
+                youtube: true,
             }),
         ).toEqual([]);
     });

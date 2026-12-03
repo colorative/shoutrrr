@@ -16,6 +16,7 @@ enum Platform: string
     case Threads = 'threads';
     case Discord = 'discord';
     case TikTok = 'tiktok';
+    case YouTube = 'youtube';
 
     public function label(): string
     {
@@ -28,6 +29,7 @@ enum Platform: string
             self::Threads => 'Threads',
             self::Discord => 'Discord',
             self::TikTok => 'TikTok',
+            self::YouTube => 'YouTube',
         };
     }
 
@@ -41,6 +43,7 @@ enum Platform: string
             self::Threads => 'threads',
             self::Discord => null,
             self::TikTok => 'tiktok',
+            self::YouTube => 'youtube',
         };
     }
 
@@ -77,6 +80,11 @@ enum Platform: string
             // a draft to the creator's TikTok inbox; both are needed because
             // the composer offers either per post.
             self::TikTok => ['user.info.basic', 'user.info.profile', 'video.publish', 'video.upload'],
+            // `youtube.upload` is the narrowest scope that can call videos.insert.
+            // `youtube.readonly` reads the channel (id, title, handle, avatar) the
+            // user picked on Google's consent screen, so the account card shows the
+            // channel rather than the Google account behind it.
+            self::YouTube => ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly'],
         };
     }
 
@@ -90,6 +98,7 @@ enum Platform: string
             self::Threads => 'services.threads',
             self::Discord => null,
             self::TikTok => 'services.tiktok',
+            self::YouTube => 'services.youtube',
         };
     }
 
@@ -114,12 +123,13 @@ enum Platform: string
      * has no engagement connector and must never be scheduled for reply fetching
      * (see the gate in InstanceSettings::engagementPollingEnabled, Task 6).
      * TikTok's Content Posting API publishes only; reading comments is not part
-     * of this integration.
+     * of this integration. YouTube likewise only uploads here: its connection
+     * asks for no comment scopes.
      */
     public function supportsEngagement(): bool
     {
         return match ($this) {
-            self::Discord, self::TikTok => false,
+            self::Discord, self::TikTok, self::YouTube => false,
             default => true,
         };
     }
@@ -191,7 +201,8 @@ enum Platform: string
      */
     public function supportsPostMetrics(): bool
     {
-        return $this !== self::TikTok;
+        // YouTube is publish-only for now: no metrics connector reads its stats.
+        return $this !== self::TikTok && $this !== self::YouTube;
     }
 
     /**
@@ -204,7 +215,7 @@ enum Platform: string
     public function supportsAccountMetrics(): bool
     {
         return match ($this) {
-            self::Discord, self::TikTok => false,
+            self::Discord, self::TikTok, self::YouTube => false,
             default => true,
         };
     }
@@ -217,7 +228,9 @@ enum Platform: string
      */
     public function supportsRemoteDelete(): bool
     {
-        return $this !== self::TikTok;
+        // YouTube's videos.delete needs a broader scope than `youtube.upload`,
+        // which this connection deliberately does not ask for.
+        return $this !== self::TikTok && $this !== self::YouTube;
     }
 
     /**
@@ -280,8 +293,8 @@ enum Platform: string
      * connecting must stay disabled even when credentials are configured. Flip a
      * platform to `true` when its publish/engagement/metrics connectors land.
      *
-     * All eight platforms (X, Bluesky, LinkedIn, Facebook, Instagram, Threads,
-     * Discord, TikTok) are launched.
+     * All nine platforms (X, Bluesky, LinkedIn, Facebook, Instagram, Threads,
+     * Discord, TikTok, YouTube) are launched.
      */
     public function isLaunched(): bool
     {
@@ -372,6 +385,9 @@ enum Platform: string
             // photo description allows 4,000. The stricter video budget applies
             // to every TikTok post so a caption never fits one and not the other.
             self::TikTok => 2_200,
+            // The video description (snippet.description) allows 5,000 bytes;
+            // the title is set separately in the post's YouTube settings.
+            self::YouTube => 5_000,
         };
     }
 
@@ -392,7 +408,7 @@ enum Platform: string
     public function threadMax(): ?int
     {
         return match ($this) {
-            self::LinkedIn, self::Facebook, self::Instagram, self::TikTok => 1,
+            self::LinkedIn, self::Facebook, self::Instagram, self::TikTok, self::YouTube => 1,
             default => null,
         };
     }
@@ -406,6 +422,8 @@ enum Platform: string
             self::Discord => 10,
             // A photo post takes up to 35 images; a video post is one video.
             self::TikTok => 35,
+            // A YouTube upload is exactly one video.
+            self::YouTube => 1,
         };
     }
 
@@ -415,7 +433,16 @@ enum Platform: string
      */
     public function requiresMedia(): bool
     {
-        return $this === self::Instagram || $this === self::TikTok;
+        return $this === self::Instagram || $this === self::TikTok || $this === self::YouTube;
+    }
+
+    /**
+     * Whether the platform only takes a video, never images. A YouTube upload
+     * is one video; there is no image post type through videos.insert.
+     */
+    public function requiresVideo(): bool
+    {
+        return $this === self::YouTube;
     }
 
     /**
@@ -431,7 +458,7 @@ enum Platform: string
     {
         return match ($this) {
             self::Instagram, self::Threads, self::Discord => true,
-            self::X, self::Bluesky, self::Facebook, self::LinkedIn, self::TikTok => false,
+            self::X, self::Bluesky, self::Facebook, self::LinkedIn, self::TikTok, self::YouTube => false,
         };
     }
 
@@ -445,7 +472,7 @@ enum Platform: string
     {
         return match ($this) {
             self::X, self::LinkedIn, self::Bluesky => true,
-            self::Facebook, self::Instagram, self::Threads, self::Discord, self::TikTok => false,
+            self::Facebook, self::Instagram, self::Threads, self::Discord, self::TikTok, self::YouTube => false,
         };
     }
 
@@ -453,7 +480,7 @@ enum Platform: string
     {
         return match ($this) {
             self::X, self::Bluesky, self::Threads, self::Facebook, self::Instagram => true,
-            self::LinkedIn, self::Discord, self::TikTok => false,
+            self::LinkedIn, self::Discord, self::TikTok, self::YouTube => false,
         };
     }
 
@@ -483,6 +510,8 @@ enum Platform: string
             // TikTok documents "20MB" per photo without saying decimal or binary;
             // the decimal reading is the stricter one.
             self::TikTok => 20_000_000,
+            // Images are never accepted (see requiresVideo()); this cap is unused.
+            self::YouTube => 0,
         };
     }
 
@@ -499,6 +528,7 @@ enum Platform: string
             self::Threads => ['image/jpeg', 'image/png'],
             self::Discord => ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
             self::TikTok => ['image/jpeg', 'image/webp'],
+            self::YouTube => [],
         };
     }
 
@@ -515,6 +545,7 @@ enum Platform: string
             self::Instagram, self::Threads => ['width' => 1440, 'height' => 1800],
             self::Discord => ['width' => 8192, 'height' => 8192],
             self::TikTok => ['width' => 1080, 'height' => 1920],
+            self::YouTube => ['width' => 0, 'height' => 0],
         };
     }
 
@@ -559,6 +590,8 @@ enum Platform: string
             // upload ceiling (maxVideoBytesCeiling), so TikTok stays at the
             // largest cap the other platforms already allow.
             self::TikTok => 1_073_741_824,
+            // YouTube accepts up to 256 GB; kept at the shared upload ceiling.
+            self::YouTube => 1_073_741_824,
         };
     }
 
@@ -579,6 +612,10 @@ enum Platform: string
             // own cap (max_video_post_duration_sec) can be lower and is checked
             // against creator info when composing and again at publish time.
             self::TikTok => 600,
+            // Unverified channels are capped at 15 minutes; a verified channel
+            // can upload up to 12 hours. The stricter cap applies so a video is
+            // never accepted here and refused by YouTube.
+            self::YouTube => 900,
         };
     }
 
@@ -615,11 +652,13 @@ enum Platform: string
             self::X, self::TikTok => intdiv(strlen((string) mb_convert_encoding($text, 'UTF-16LE', 'UTF-8')), 2),
             self::Bluesky => grapheme_strlen($text) ?: 0,
             self::LinkedIn, self::Facebook, self::Instagram, self::Threads, self::Discord => mb_strlen($text),
+            // The description limit is in bytes.
+            self::YouTube => strlen($text),
         };
     }
 
     /**
-     * @return array{platform: string, maxLength: int, maxBytes: int|null, maxMedia: int, requiresMedia: bool, maxMediaBytes: int, allowedMime: list<string>, threadMax: int|null, maxImageDimensions: array{width: int, height: int}, allowedVideoMime: list<string>, maxVideoBytes: int, maxVideoDurationSeconds: int, videoAspectRatioRange: array{min: float, max: float}|null}
+     * @return array{platform: string, maxLength: int, maxBytes: int|null, maxMedia: int, requiresMedia: bool, requiresVideo: bool, maxMediaBytes: int, allowedMime: list<string>, threadMax: int|null, maxImageDimensions: array{width: int, height: int}, allowedVideoMime: list<string>, maxVideoBytes: int, maxVideoDurationSeconds: int, videoAspectRatioRange: array{min: float, max: float}|null}
      */
     public function limits(): array
     {
@@ -629,6 +668,7 @@ enum Platform: string
             'maxBytes' => $this->maxBytes(),
             'maxMedia' => $this->maxMedia(),
             'requiresMedia' => $this->requiresMedia(),
+            'requiresVideo' => $this->requiresVideo(),
             'maxMediaBytes' => $this->maxMediaBytes(),
             'allowedMime' => $this->allowedMime(),
             'threadMax' => $this->threadMax(),
@@ -641,7 +681,7 @@ enum Platform: string
     }
 
     /**
-     * @return list<array{platform: string, maxLength: int, maxBytes: int|null, maxMedia: int, requiresMedia: bool, maxMediaBytes: int, allowedMime: list<string>, threadMax: int|null, maxImageDimensions: array{width: int, height: int}, allowedVideoMime: list<string>, maxVideoBytes: int, maxVideoDurationSeconds: int, videoAspectRatioRange: array{min: float, max: float}|null}>
+     * @return list<array{platform: string, maxLength: int, maxBytes: int|null, maxMedia: int, requiresMedia: bool, requiresVideo: bool, maxMediaBytes: int, allowedMime: list<string>, threadMax: int|null, maxImageDimensions: array{width: int, height: int}, allowedVideoMime: list<string>, maxVideoBytes: int, maxVideoDurationSeconds: int, videoAspectRatioRange: array{min: float, max: float}|null}>
      */
     public static function allLimits(): array
     {

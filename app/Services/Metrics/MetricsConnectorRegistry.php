@@ -28,6 +28,7 @@ class MetricsConnectorRegistry
             Platform::Threads => app(ThreadsMetricsConnector::class),
             Platform::Discord => app(DiscordMetricsConnector::class),
             Platform::TikTok => throw new RuntimeException('TikTok does not support metrics (the Content Posting API publishes only).'),
+            Platform::YouTube => throw new RuntimeException('YouTube does not support metrics yet (the connection only uploads videos).'),
         };
     }
 }

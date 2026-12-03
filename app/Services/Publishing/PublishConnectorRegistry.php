@@ -13,6 +13,7 @@ use App\Services\Publishing\Connectors\LinkedInConnector;
 use App\Services\Publishing\Connectors\ThreadsConnector;
 use App\Services\Publishing\Connectors\TikTokConnector;
 use App\Services\Publishing\Connectors\XConnector;
+use App\Services\Publishing\Connectors\YouTubeConnector;
 use App\Services\Publishing\Contracts\PublishConnector;
 
 class PublishConnectorRegistry
@@ -28,6 +29,7 @@ class PublishConnectorRegistry
             Platform::Threads => app(ThreadsConnector::class),
             Platform::Discord => app(DiscordPublishConnector::class),
             Platform::TikTok => app(TikTokConnector::class),
+            Platform::YouTube => app(YouTubeConnector::class),
         };
     }
 }
